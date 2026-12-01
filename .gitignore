@@ -2,4 +2,17 @@ __pycache__/
 *.pyc
 .venv/
 data/raw/
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+
+# large raw data - share via Drive instead
+data/raw/
+*.pbf
+*.osm
 *.tif
+*.tiff
+*.zip
+
+# local scratch outputs (final results are committed explicitly)
+outputs/sensitivity_*.csv

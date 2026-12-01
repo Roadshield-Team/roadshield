@@ -1,0 +1,36 @@
+segment_id,road_name,road_type,segment_length_m,speed_limit_kmh,lanes,junction_density,crossing_density,uturn_access_density,population_density,sidewalk_status,lighting_status,land_use
+MN_001,Mostafa El Nahas St [MOCK],secondary,822.9,60,5,,2.5,7.11,20132.0,none,,educational
+MN_002,Mostafa El Nahas St [MOCK],primary,377.3,50,5,6.55,3.23,4.53,33837.0,none,poor,mixed
+MN_003,Mostafa El Nahas St [MOCK],secondary,891.7,60,5,5.6,4.06,1.31,20892.0,one_side,partial,mixed
+MN_004,Mostafa El Nahas St [MOCK],secondary,621.9,60,5,8.97,2.24,1.08,24810.0,one_side,good,residential
+MN_005,Mostafa El Nahas St [MOCK],secondary,152.8,50,5,5.54,2.34,7.16,32745.0,none,,industrial
+MN_006,Mostafa El Nahas St [MOCK],primary,218.6,60,4,9.08,5.36,3.53,34955.0,both,good,
+MN_007,Mostafa El Nahas St [MOCK],secondary,262.6,50,,7.79,5.89,,35126.0,one_side,,industrial
+MN_008,Mostafa El Nahas St [MOCK],secondary,480.2,50,5,8.02,1.48,7.77,25375.0,one_side,good,mixed
+MN_009,Mostafa El Nahas St [MOCK],primary,646.7,60,5,12.45,5.72,,34243.0,both,good,
+MN_010,Mostafa El Nahas St [MOCK],secondary,564.2,60,4,12.84,4.21,4.99,29407.0,one_side,good,
+MN_011,Mostafa El Nahas St [MOCK],secondary,807.2,50,5,9.48,2.61,6.26,20630.0,both,,residential
+MN_012,Mostafa El Nahas St [MOCK],secondary,875.4,50,4,8.28,3.62,7.11,28605.0,one_side,partial,educational
+HG_001,El Hegaz St [MOCK],primary,539.3,40,4,17.09,1.18,9.47,25129.0,none,poor,educational
+HG_002,El Hegaz St [MOCK],primary,464.2,40,4,8.14,3.33,8.34,37825.0,one_side,good,
+HG_003,El Hegaz St [MOCK],secondary,422.3,40,3,11.46,4.77,6.59,33502.0,both,,commercial
+HG_004,El Hegaz St [MOCK],secondary,885.3,40,3,13.21,4.53,,39516.0,,poor,residential
+HG_005,El Hegaz St [MOCK],secondary,842.1,40,3,12.3,2.84,9.61,31275.0,none,,commercial
+HG_006,El Hegaz St [MOCK],secondary,622.2,50,,11.33,2.29,3.62,26268.0,both,poor,
+HG_007,El Hegaz St [MOCK],primary,234.3,50,4,12.79,3.18,7.27,32666.0,none,,educational
+HG_008,El Hegaz St [MOCK],secondary,626.4,50,,8.62,2.35,,45381.0,,,commercial
+HG_009,El Hegaz St [MOCK],,751.5,,4,13.23,,2.37,25757.0,both,good,industrial
+HG_010,El Hegaz St [MOCK],primary,290.6,40,4,8.39,3.16,3.33,41947.0,both,good,residential
+GS_001,Gesr El Suez [MOCK],primary,553.8,80,7,5.95,1.83,1.36,17765.0,both,poor,industrial
+GS_002,Gesr El Suez [MOCK],trunk,790.5,80,6,4.03,0.95,,18652.0,none,,commercial
+GS_003,Gesr El Suez [MOCK],primary,747.8,80,,6.6,2.65,1.39,17752.0,one_side,,commercial
+GS_004,Gesr El Suez [MOCK],primary,645.9,60,6,6.94,2.41,1.97,20275.0,none,poor,educational
+GS_005,Gesr El Suez [MOCK],trunk,170.0,60,7,3.29,1.69,4.75,14448.0,both,partial,educational
+GS_006,Gesr El Suez [MOCK],primary,225.8,70,7,2.8,1.99,4.24,14407.0,both,partial,mixed
+GS_007,Gesr El Suez [MOCK],trunk,335.6,60,6,,0.24,3.89,17844.0,,good,mixed
+GS_008,Gesr El Suez [MOCK],trunk,248.3,80,7,2.78,0.24,4.58,12577.0,both,poor,commercial
+GS_009,Gesr El Suez [MOCK],trunk,290.4,70,6,7.3,1.13,3.7,9646.0,one_side,poor,residential
+GS_010,Gesr El Suez [MOCK],primary,655.7,80,7,2.39,1.56,3.91,11244.0,both,partial,
+MN_013,Mostafa El Nahas St [MOCK],,300,60.0,,,,,,,,
+HG_011,El Hegaz St [MOCK],,250,,,,,,,,,
+GS_011,Gesr El Suez [MOCK],trunk,800,80.0,8.0,18.0,0.0,14.0,38000.0,none,poor,commercial

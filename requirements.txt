@@ -3,3 +3,6 @@ streamlit-folium
 folium
 plotly
 pandas
+geopandas
+numpy
+pytest
