@@ -214,14 +214,20 @@ lookup = {
     for row in json.loads(records.to_json(orient="records"))
 }
 
+kept = []
 for feature in geojson["features"]:
     segment_id = feature["properties"]["segment_id"]
+    if segment_id not in lookup:          # excluded segment (e.g. MEN_001): no geometry in the app
+        continue
     row = lookup[segment_id]
 
     feature["properties"].update(row)
     feature["properties"]["name"] = row["road_name"]
     feature["properties"]["risk_class"] = row["risk_level"]
     feature["properties"]["factors"] = row["factor_scores"]
+    kept.append(feature)
+
+geojson["features"] = kept
 
 with open(
     DATA / "segments_scored.geojson",
