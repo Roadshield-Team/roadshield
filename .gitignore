@@ -16,3 +16,8 @@ data/raw/
 
 # local scratch outputs (final results are committed explicitly)
 outputs/sensitivity_*.csv
+
+data/highways.gpkg
+outputs/gis_preview.html    
+data/Incident_Reports_All.xlsx 
+outputs/crashes_matched_points.csv
