@@ -1,106 +1,74 @@
-# ROADSHIELD: Risk Methodology
+# ROADSHIELD | Final assessment methodology
+4 December 2026 · Documentation of the frozen implementation
 
-**Status:** working draft, 2 Dec 2026. Items marked **[TBD]** are filled in after the real GIS data is scored. Nothing in this document is a measured result unless it says so.
+## 1. Purpose and scope
+The geospatial component is a relative road-risk indicator; the **hybrid priority** combines that indicator with historical incident evidence to prioritize preventive inspection. Neither is a probability, forecast, causal estimate or calibrated safety measure. The original geospatial-only concept used incidents for comparison; the final hybrid implementation explicitly uses historical frequency and recorded severity as inputs. Agreement with those same reports is therefore not independent validation.
 
-## 1. What the score is, and is not
+Seven selected OSM-derived segments (MEN_002–MEN_008) of Mostafa El Nahas Street, Nasr City, total 3.66 km. MEN_001 is excluded as a different residential street. The selected geometry is not a claim of complete corridor coverage. See [data documentation](data_documentation.md) for provenance.
 
-ROADSHIELD gives every road segment a **relative risk score from 0 to 100**, built from road, traffic-conflict and exposure indicators. Higher means "more indicators of concern", compared with other segments scored under the same rules.
+## 2. Geospatial factors
+The ten nominal weights sum to one. Fixed normalization rules in `risk_engine/config.py` and `normalization.py` are prototype assumptions, not official standards or fitted coefficients.
 
-It is **not** a probability of a crash, a predicted crash count, or a calibrated safety measure. It is a prioritisation tool: it helps decide which segments to look at first, and why. Historical crash reports are used only to sanity-check the scores (section 9), never to produce them.
+| Factor | Weight | Input | Normalization / rationale |
+|---|---:|---|---|
+| Speed environment | 12% | speed_limit_kmh | 30/40/50/60/70 km/h → 0/.25/.5/.75/1; higher speed concern |
+| Lanes | 8% | lanes | linear 2–8; wider carriageway and conflicts |
+| Road type | 5% | road_type | categorical; primary=.8, trunk=1 |
+| Junction density | 12% | junction_density | linear 0–20/km; conflict proxy |
+| Crossing provision | 10% | crossing_density | 1 − clip(density/6); fewer crossings higher concern |
+| U-turn/access density | 8% | uturn_access_density | linear 0–15/km; merging/turning proxy |
+| Population density | 15% | population_density | linear 5,000–40,000 people/km²; exposure proxy |
+| Sidewalks | 10% | sidewalk_status | both=0, one side=.5, none=1 |
+| Lighting | 10% | lighting_status | good=0, partial=.5, poor/none=1 |
+| Land use | 10% | land_use | categorical; mixed=.8, commercial=1, residential=.6 |
 
-## 2. Study area
+Linear scores are clipped to [0,1]; categorical tables are fully specified in config.py. Speed interpolates between anchors and clips at endpoints. Lane counts above eight saturate. For segments shorter than 100 m, all three per-km conflict/provision factors are excluded by normalization (MEN_008). This is distinct from the historical length floor.
 
-Pilot corridor: **Mostafa El Nahas Street, Nasr City** (8 OSM-derived segments, about 4.1 km at the time of writing). El Hegaz Street (Heliopolis) and Gesr El Suez are candidate extensions **[TBD: team decision]**. The same scoring rules are applied to every corridor, with no corridor-specific thresholds.
+For known factor set K, normalized factor s_j and weight w_j:
 
-## 3. Data used
+- Geospatial coverage fraction c_g = sum(w_j for j in K).
+- Geospatial score G = 100 × sum(w_j × s_j for j in K) / c_g (rounded to one decimal).
+- Factor contribution = 100 × w_j × s_j / c_g; rounded contributions approximately sum to G, not to the hybrid priority.
+- Unknown, blank or invalid values are excluded, not assigned zero. Verified absence may be a meaningful value. Geospatial coverage is 82% for six segments and 70% for MEN_008. Crossing and U-turn densities remain unknown.
 
-| Data | Source | Used for | Status |
-|---|---|---|---|
-| Road geometry, road type, optional tags | OpenStreetMap (ODbL) | segments, road type, lanes/speed/lighting/sidewalk where mapped | OSM tags are empty for the corridor segments, so these are filled by manual observation (section 5) |
-| Population | WorldPop 100 m raster (CC BY 4.0) | population density near each segment | single raster sample per segment so far; a 100 m buffer average is planned **[TBD]** |
-| Junctions, crossings, U-turns/access points | derived from OSM by the GIS member | conflict-point densities | **[TBD: not yet delivered]** |
-| Land use | OSM land-use polygons or observation | land-use context | **[TBD]** |
-| Historical crash/near-miss reports | crowdsourced reports shared by Dr. M. Farrag (Ain Shams) | validation only | received; 2,918 rows |
+## 3. Historical component
+Reported crashes and near misses are deduplicated by incident ID, filtered to parseable coordinates and recognized incident types, and assigned to the nearest road geometry within 50 m in UTM zone 36N; ties are resolved by distance then segment ID. The prepared summary includes severity totals from crash records and counts of available severity fields. Historical data are crowdsourced, not a comprehensive official crash registry.
 
-Manual observations (lanes, speed limit, sidewalks, lighting, land use) are recorded in `data/manual_observations.csv` with the source and date, and left blank when the value could not be determined.
+Let C=reported crashes, N=near misses, I=recorded injuries, D=recorded fatalities, L=segment length in km. Effective length L*=max(L,0.25) for positive L. Frequency index F=(2C+N)/L*; severity index V=(I+5D)/L*. Normalize each index separately to 0–100 by dividing by its maximum across the seven assessed segments and multiplying by 100 (if maximum is nonpositive, finite values become zero). Call these F100 and V100. This makes historical scores dependent on the comparison set.
 
-## 4. Factors, weights and direction
+Frequency availability c_f=1 when F100 is available, otherwise 0. Severity availability c_s=(a_i+5a_d)/6, where a_i and a_d are available injury and fatality record counts divided by C+N, clipped to [0,1]; missing/undefined combined availability becomes zero. Note that the numerator counts come from crash records, so near misses also reduce this coverage fraction. No missing severity is imputed.
 
-Ten factors. Weights are **expert-informed starting values, not empirically optimised**, and are tested in section 8.
+Historical coverage c_h=0.6c_f+0.4c_s. Historical score H=(0.6c_f F100+0.4c_s V100)/c_h when c_h>0. Missing component values are filled with zero in the weighted numerator as implemented. Multipliers, coverage convention and length floor are heuristic design choices, not estimated effects.
 
-| Factor | Weight | Input column | Direction (higher score means) | Rationale |
-|---|---|---|---|---|
-| Speed environment | 12% | `speed_limit_kmh` | higher speed | higher speeds increase crash severity potential |
-| Number of lanes | 8% | `lanes` | more lanes | wider crossings, more lane-change conflicts |
-| Road type | 5% | `road_type` | higher-order road | road function and operating context |
-| Junction density | 12% | `junction_density` | more per km | more conflict points |
-| Pedestrian crossing provision | 10% | `crossing_density` | **fewer** per km | inadequate provision for pedestrians |
-| U-turn / access density | 8% | `uturn_access_density` | more per km | merging and turning conflicts |
-| Population density | 15% | `population_density` | denser | proxy for pedestrian activity and exposure |
-| Sidewalks | 10% | `sidewalk_status` | fewer sidewalks | pedestrians pushed toward traffic |
-| Street lighting | 10% | `lighting_status` | poorer lighting | reduced night visibility |
-| Land-use context | 10% | `land_use` | more activity-heavy | more road-user interaction |
-
-Population density and land use both describe surroundings, and lanes overlaps with road type. These pairs are partly correlated, so some double-counting is possible. This is stated as a limitation, and the sensitivity analysis shows how much it matters.
-
-## 5. Normalisation
-
-Every factor becomes a score in [0, 1], higher meaning more concern. Bounds and bands are **fixed in advance** (not taken from the data being scored), so a given road gets the same score whichever corridor it is in.
-
-- **Speed:** piecewise-linear through 30, 40, 50, 60, 70+ km/h, scoring 0, 0.25, 0.5, 0.75, 1.0. These are illustrative bands, not official thresholds.
-- **Continuous factors:** `score = clip((x - low) / (high - low), 0, 1)` with fixed bounds: lanes 2 to 8, junctions 0 to 20 per km, U-turns/access 0 to 15 per km, population 5,000 to 40,000 people/km². **These bounds are placeholders** to be reviewed against the real distribution **[TBD]**.
-- **Crossings:** `1 - clip(density / 6, 0, 1)`; six or more crossings per km counts as adequate provision (placeholder).
-- **Categorical factors:** lookup tables in `risk_engine/config.py` (e.g. sidewalks: both = 0, one side = 0.5, none = 1). They are judgement-based and documented in the code.
-
-## 6. Scoring formula
-
-For segment *i* with weights *w_j* and factor scores *s_ij*, summing over the factors whose data is **known**:
+## 4. Hybrid priority
+Nominal geospatial/historical weights are 60%/40%. Actual contributions depend on coverage:
 
 ```
-R_i = 100 × Σ(w_j × s_ij) / Σ(w_j)
+a = 0.6 × c_g
+b = 0.4 × c_h
+P = (a × G + b × H) / (a + b)
+Hybrid coverage (%) = 100 × (a + b)
 ```
+P and hybrid coverage are rounded to two decimals. For missing scores the implementation fills the numerator value with zero; undefined denominator gives no score. Coverage below 40% or unavailable score gives Not rated; otherwise Low <34, Medium 34–<67, High ≥67. Rank descending among rated segments, ties use minimum rank. Coverage labels: Good ≥80%, Moderate ≥60% and <80%, Limited <60%.
 
-If all ten factors are known the denominator is 1. The contribution of factor *j* to the score, in score points, is `100 × w_j × s_ij / Σ(w_j)`. Contributions add up exactly to the score. A factor's normalised score (its severity) and its contribution (its share of the final score) are different quantities and are reported separately.
+Geospatial bounds represent unknown factors set to 0 or 1. Hybrid output bounds are algebraic scenarios: lower=P×coverage/100; upper=min(100,lower+100−coverage), with rounding. They are not statistical confidence intervals and do not capture reporting bias or normalization changes.
 
-## 7. Missing data
+Legacy output keys `risk_score`, `risk_level`, `risk_rank`, `data_coverage` in the hybrid CSV/GeoJSON refer to P, hybrid class/rank/coverage. Explicit `geospatial_*` and `hybrid_*` fields distinguish components. Use “hybrid priority” in communication.
 
-- **Unknown is never zero.** Blank, "unknown" or unrecognised values are excluded from the score; weights are renormalised over the known factors.
-- Verified absence (for example `sidewalk = none`) is a real value and scores as high concern. It is not treated as missing.
-- **Data coverage** = share of total weight that is known. Good ≥ 80%, Moderate 60 to 79%, Limited < 60%.
-- **Safeguard:** below 40% coverage a segment is labelled **Not rated**. Without this, a segment with one known factor could score 100 on that factor alone.
-- Every segment also reports a **lower and upper bound**: its score if every unknown factor were 0, and if every unknown factor were 1. A wide interval signals a score that should not be over-interpreted.
-- The renormalisation can make a poorly documented segment look better or worse than it is. Coverage and the bounds are shown next to every score for this reason.
+## 5. Explanation and intervention workflow
+The geospatial engine reports up to three dominant known factors (normalized score ≥.5, ordered by contribution) and rule-based recommendations for known factors scoring ≥.6. The dashboard also presents inspection suggestions derived from recorded severity, reported contributing factors, nearby facilities, junctions and missing attributes. Historical factor flags inform recommendations, not the numeric historical formula. Urban activity counts are contextual, not additional weighted factors. Recommendations are for professional review, not automatic engineering prescriptions.
 
-## 8. Classification, explanation, recommendations
+## 6. Results and verification
+See README for the final ranking and [sensitivity report](sensitivity_report.md) for four hybrid weighting scenarios. MEN_007 is the highest priority (75.66), with geospatial score 68.7 and historical score 84.22. Junction density, sidewalk provision and speed environment are its leading geospatial contributors. Its reported incident count is four; MEN_002 has the highest raw count (11). This distinction illustrates why priority is not simply a count map.
 
-- **Classes:** Low < 34, Medium 34 to < 67, High ≥ 67, identical for all corridors. These are prototype operating thresholds, not calibrated safety thresholds.
-- **Dominant factors:** up to the three largest contributors whose normalised score is at least 0.5.
-- **Recommendations:** rule-based. A rule fires only if the factor's data is known and its score is at least 0.6; the observed value is quoted next to it (e.g. "crossings: 1.2 per km"). They are ordered by contribution. These are suggestions for engineering review, not confirmed solutions.
+## 7. Limitations
+- Historical reports may be selective, incomplete, duplicated beyond ID checks, inaccurately located or temporally inconsistent; no exposure denominator or standardized observation period is used. Nearest geometry may misassign parallel or grade-separated roads.
+- Manual inputs mix imagery, corridor-level assumptions and copied neighboring values; lamp presence is not proof of functioning lighting. MEN_006 has split-level ambiguity; MEN_008 is only 52 m. No field audit is claimed.
+- Population is residential exposure proxy, not actual traffic or pedestrian flow. Exact WorldPop product/units need confirmation. OSM mapping completeness varies; missing crossings do not imply none.
+- Correlated factors (lanes/road type, population/land use) can double-count context. Fixed thresholds, weights and multipliers are uncalibrated. Historical normalization is cohort-dependent; do not compare separately normalized corridors as absolute values.
+- Coverage is availability, not reliability. Software tests and sensitivity checks do not establish predictive accuracy or intervention effectiveness.
 
-## 9. Sensitivity analysis and validation
+## 8. Future development (not implemented)
+Expand to additional Greater Cairo roads using consistent segmentation, field audits and common data definitions. Seek formal, permissioned, geocoded crash records from traffic authorities, road agencies and relevant emergency/health sources, with standardized dates, severity and location quality. Supplement with verified geospatial infrastructure, operating speeds, traffic/pedestrian volumes, weather and time-of-day data. Collect exposure observations with and without crashes, including speeding episodes that do not result in crashes; crash-only reports cannot estimate conditional probability.
 
-**Sensitivity (implemented, `risk_engine/sensitivity.py`).** Two tests: (a) 500 random runs in which every weight is multiplied by a random factor between 0.7 and 1.3 and then renormalised; (b) one-at-a-time changes of ±50% on each weight. Reported: share of segments keeping the same class, rank correlation with the baseline, and overlap of the top-ranked segments. Results: **[TBD, run on the final data]**.
-
-**Validation against crash reports (implemented, `scripts/match_crashes.py`).** Crash and near-miss reports with coordinates are matched to the nearest segment within 50 m, and incidents per km are compared with the risk score using Spearman rank correlation. Details of the data as received (preliminary counts, 2 Dec):
-
-- File: 2,918 reports from across Egypt, almost all dated 2020 to 2022. After cleaning (fixing swapped coordinates, removing rows with no usable location or date), 2,721 remained.
-- 44 incidents (40 crashes, 4 near misses) fall within 50 m of the 8 corridor segments.
-- Correlation result: **[TBD]**. With about 8 segments any correlation is **illustrative only** and is not claimed as validation.
-
-## 10. Why there is no machine-learning model
-
-A predictive model needs crash counts for every segment of a network, including the segments with none, together with traffic volume and road features. We have 44 incidents on 8 segments, mostly empty feature columns, and no traffic counts. Any accuracy figure from such a model would reflect overfitting and reporting patterns, not road safety. The weighted score is transparent and every number traces to a documented input. A statistical crash model on a larger, fully attributed network is future work.
-
-## 11. Limitations
-
-1. Weights, bounds and category scores are expert-informed, not empirically calibrated.
-2. OSM attributes for lanes, speed, lighting and sidewalks are missing in the study area; manual observations from street imagery are subjective and dated.
-3. Population is a coarse 100 m raster proxy for pedestrian activity, not a count of pedestrians.
-4. No traffic volume data, so exposure is approximated.
-5. Crash reports are crowdsourced and include news-derived entries: they under-report minor crashes and are biased toward where users report. Cause flags are subjective.
-6. Coverage differs between segments, so scores for low-coverage segments are less reliable (see bounds).
-7. Pedestrian and vehicle risks are not separated.
-
-## 12. Reproducibility
-
-All parameters are in `risk_engine/config.py`. Tests: `python tests/test_engine.py`. Data checks: `python scripts/check_features.py`. The sensitivity analysis uses a fixed random seed.
+Define an explicit prediction target, for example probability of a crash during a specified trip/segment traversal or time window given measured speeding and other pre-event conditions. Train a separate statistical/ML model only after sufficient representative labeled data are available. Use spatial and temporal holdouts, leakage prevention, calibration, uncertainty estimates, subgroup checks and external validation. Compare against simple baselines and monitor drift. Conditional association is not causal effect. Maintain privacy, data-sharing agreements and human oversight. The current hybrid priority remains an inspection tool until a predictive model is independently validated.

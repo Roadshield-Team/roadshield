@@ -1,9 +1,8 @@
 segment_id,minimum_score,maximum_score,best_rank,worst_rank,classification_count,score_variation,classification_stable
-MEN_001,15.6,25.34,8,8,1,9.74,True
-MEN_002,58.13,63.67,3,3,1,5.54,True
-MEN_003,26.09,31.62,7,7,1,5.53,True
-MEN_004,51.92,55.98,5,5,1,4.06,True
-MEN_005,29.2,34.54,6,6,2,5.34,False
-MEN_006,67.12,75.03,2,2,1,7.91,True
-MEN_007,76.65,81.1,1,1,1,4.45,True
-MEN_008,56.19,58.06,4,4,1,1.87,True
+MEN_002,62.95,65.07,2,3,1,2.12,True
+MEN_003,35.92,47.3,7,7,1,11.38,True
+MEN_004,55.81,61.57,3,5,1,5.76,True
+MEN_005,38.47,49.15,6,6,1,10.68,True
+MEN_006,57.93,68.2,2,5,2,10.27,False
+MEN_007,74.03,78.73,1,1,1,4.7,True
+MEN_008,56.93,58.86,4,5,1,1.93,True

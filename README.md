@@ -1,46 +1,52 @@
-# ROADSHIELD risk engine (v0.1, mock-data build)
+# ROADSHIELD
+**Geospatial road safety assessment and preventive intervention prioritization**  
+GIW26 Geospatial Innovation Hackathon · Track 1: Improving Urban Mobility in Greater Cairo
 
-Explainable **relative** road-risk scoring. It does NOT predict accident probability.
-Everything below the "MOCK" label in `data/` and `outputs/` is fake test data, not Cairo results.
+ROADSHIELD helps transport engineers and road authorities decide where to investigate safety concerns first. The prototype combines mapped infrastructure, surrounding population, manual observations and historical incident evidence in an explainable interactive dashboard. It is not an accident prediction system or a navigation application.
 
-## Run
-    pip install pandas numpy            # geopandas only for GeoJSON export
-    python tests/test_engine.py         # 17 tests, should all PASS
-    python scripts/run_demo.py          # mock data -> outputs/risk_results.csv + sensitivity tables
-    python scripts/run_demo.py road_features.csv road_segments.gpkg   # real GIS files (adds GeoJSON)
+## Pilot results
+Seven selected segments of Mostafa El Nahas Street, Nasr City, Cairo (3.66 km of selected geometry). MEN_001 was excluded because it belongs to a different residential street. The included segments contain 43 matched reports (39 crashes, 4 near misses), with 51 recorded injuries and 9 recorded fatalities; severity reporting is incomplete.
 
-## Use from Streamlit (Member 4)
-    from risk_engine import calculate_risk, load_features
-    results = calculate_risk(load_features("road_features.csv"))   # DataFrame, merge on segment_id
-Result columns: segment_id, road_name, risk_score, risk_level, risk_rank, data_coverage, coverage_level,
-score_lower_bound, score_upper_bound, dominant_factors (list), factor_scores (dict), factor_contributions (dict),
-recommendations (list), data_warning (str or None).
-`risk_level` can be "Not rated" (coverage < 40%) -> app should grey these out, not colour them by score.
-From CSV use `load_results()` (it parses the JSON columns back to lists/dicts).
+| Segment | Hybrid priority (0–100) | Class | Rank |
+|---|---:|---|---:|
+| MEN_007 | 75.66 | High | 1 |
+| MEN_002 | 63.68 | Medium | 2 |
+| MEN_006 | 61.44 | Medium | 3 |
+| MEN_004 | 59.58 | Medium | 4 |
+| MEN_008 | 58.17 | Medium | 5 |
+| MEN_005 | 45.51 | Medium | 6 |
+| MEN_003 | 43.40 | Medium | 7 |
 
-## Files
-    risk_engine/config.py           ALL weights, bands, thresholds (edit here only)
-    risk_engine/normalization.py    raw column -> 0..1 score; unknown -> NaN, never 0
-    risk_engine/engine.py           calculate_risk(), coverage, classification, explanations
-    risk_engine/recommendations.py  rule-based, fires only on KNOWN data, ordered by contribution
-    risk_engine/sensitivity.py      Monte-Carlo weight perturbation + one-at-a-time
-    risk_engine/io_utils.py         CSV / GeoJSON helpers
-    risk_engine/mock_data.py        mock road_features generator (schema-compliant)
+Mean geospatial factor coverage: 80.29%; mean hybrid weighted coverage: 86.80%. Coverage measures input availability, not accuracy. MEN_007 remains first in all four tested hybrid weighting scenarios; six of seven classifications remain unchanged.
 
-## Method in one paragraph
-Each factor -> score s in [0,1] using FIXED bounds/bands (same for every corridor).
-R = 100 * sum(w*s over known factors) / sum(w over known factors). Coverage = 100 * known weight.
-Factor contribution (points) = 100*w*s / known weight; contributions sum to R.
-Low <34, Medium 34-<67, High >=67. score_lower/upper_bound = score if every unknown factor were 0 / 1.
+## Run locally
+From the extracted project root, using Python 3 and a virtual environment if possible:
 
-## Needs confirming with GIS (Member 3) -- send before they finalise the CSV
-1. **Unknown = empty cell, not 0.** A 0 in `crossing_density` etc. means "verified none". If OSM simply has no crossings mapped, leave it empty.
-2. `population_density` unit = people per km2 within the 100 m buffer; densities (`junction_density`, `crossing_density`, `uturn_access_density`) = per km.
-3. Category values: sidewalk `both|one_side|none|(empty)`, lighting `good|partial|poor|(empty)`, road_type = OSM `highway` value, land_use e.g. `commercial|residential|mixed|educational|industrial`. Anything else is treated as unknown with a warning.
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+Open the local URL printed by Streamlit. The dashboard reads the included `data/segments_scored.geojson`; internet access is needed for online basemap tiles. Use the segment selector and map modes, Risk Analytics and Methodology tabs. No raw incident workbook is needed to launch the prepared dashboard.
 
-## Placeholders to recalibrate on Dec 1 (config.py)
-LINEAR_BOUNDS, CROSSING_ADEQUATE_PER_KM, and all categorical score tables are my starting assumptions.
-Run `suggest_bounds` (printed by run_demo) on the real pooled data and adjust once, then freeze.
+## Reproduce the assessment from prepared inputs
+```sh
+python scripts/build_dashboard_data.py
+python scripts/hybrid_sensitivity.py
+python -m pytest tests -q
+```
+Optional geospatial-only analysis: `python scripts/run_demo.py data/road_features.csv`. Running `run_demo.py` without arguments uses synthetic data and overwrites the geospatial-only outputs; it does not update the dashboard. Raw-data preprocessing requires additional source files and GIS path repair; see data documentation.
 
-## Addition to the agreed baseline
-`MIN_COVERAGE_TO_RATE = 40`: below this a segment is "Not rated". Otherwise one known factor gives a 0-100 score.
+## Documentation
+- [Methodology](docs/methodology.md): frozen scoring rules, limitations and future research.
+- [Data documentation](docs/data_documentation.md): sources, provenance, schema and access restrictions.
+- [Sensitivity report](docs/sensitivity_report.md): regenerated scenario results and interpretation.
+- [Business and financial feasibility](docs/business_feasibility.md): proposed pilot, funding and cost assumptions.
+- [Verification report](docs/verification.md): checks, output refresh and remaining limitations.
+
+## Acknowledgments and data rights
+Historical crash and near-miss research data were provided by Dr. Mahmoud Farrag, Department of Civil Engineering, Faculty of Engineering, Ain Shams University (affiliation as supplied by the team; confirm preferred attribution). This acknowledgment does not imply endorsement. Raw incident records are not included. Share derived data only with the provider's authorization. Road and urban features: © OpenStreetMap contributors ([copyright and ODbL](https://www.openstreetmap.org/copyright)). Population: WorldPop ([source](https://www.worldpop.org/)); confirm exact raster release, units and license. Manual inputs cite the El-Nahas axis study ([DOI](https://doi.org/10.21608/ERJENG.2023.208786.1177)) and imagery observations; see provenance notes.
+
+## Roadmap
+Expand to more Cairo corridors, collect verified infrastructure and formal crash/exposure records, and eventually develop a separately validated predictive AI model estimating conditional crash probability over a defined exposure and time horizon. No such model is trained or deployed in this prototype.
+
+**Evidence first. Prevention always.**
