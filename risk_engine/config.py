@@ -81,6 +81,7 @@ LINEAR_BOUNDS = {
 # Crossings are a PROVISION factor: more crossings per km = lower risk.
 # score = 1 - clip(density / CROSSING_ADEQUATE_PER_KM, 0, 1)        [PLACEHOLDER]
 CROSSING_ADEQUATE_PER_KM = 6.0
+MIN_LENGTH_FOR_DENSITY_M = 100   # per-km densities are not computed on segments shorter than this
 
 # Categorical scores (higher = more concern). Unknown/blank -> missing, never 0.   [PLACEHOLDER]
 ROAD_TYPE_SCORES = {

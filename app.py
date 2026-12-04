@@ -25,6 +25,13 @@ COLORS = {
     "Not rated": "#849395"
 }
 
+MAP_COLORS = {
+    "High": "#D00000", 
+    "Medium": "#FF8800", 
+    "Low": "#1B9E4B", 
+    "Not rated": "#5B6770"
+}
+
 st.set_page_config(
     page_title="ROADSHIELD | Road Safety Intelligence",
     page_icon="🛡️",
@@ -404,13 +411,13 @@ def make_map(selected, mode, focus):
     def style(feature):
         p = feature["properties"]
 
-        if mode == "Hybrid risk":
-            color = COLORS.get(
+        if mode == "Hybrid priority":
+            color = MAP_COLORS.get(
                 p["risk_class"], "#849395"
             )
 
         elif mode == "Geospatial risk":
-            color = COLORS.get(
+            color = MAP_COLORS.get(
                 p["geospatial_class"], "#849395"
             )
 
@@ -418,16 +425,16 @@ def make_map(selected, mode, focus):
             ratio = p["historical_incidents"] / maximum
 
             if ratio >= 0.7:
-                color = CORAL
+                color = MAP_COLORS["High"]
             elif ratio >= 0.4:
-                color = AMBER
+                color = MAP_COLORS["Medium"]
             else:
-                color = "#6DA7D1"
+                color = MAP_COLORS["Low"]
 
         return {
             "color": color,
-            "weight": 10 if p["segment_id"] == selected else 6,
-            "opacity": 1 if p["segment_id"] == selected else 0.85
+            "weight": 14 if p["segment_id"] == selected else 8,
+            "opacity": 1 if p["segment_id"] == selected else 0.5
         }
 
     layer = folium.GeoJson(
@@ -600,7 +607,7 @@ with dashboard:
         mode = st.radio(
             "Map layer",
             [
-                "Hybrid risk",
+                "Hybrid priority",
                 "Historical incidents",
                 "Geospatial risk"
             ],
@@ -651,7 +658,7 @@ with dashboard:
         if mode == "Historical incidents":
             st.markdown(
                 "🔴 Higher count · 🟠 Intermediate count "
-                "· 🔵 Lower count"
+                "· 🟢 Lower count"
             )
 
             st.caption(
@@ -728,8 +735,9 @@ with dashboard:
         st.caption(f"Injury records: {int(p['injury_records_available'])}/{int(p['historical_incidents'])}; fatality records: {int(p['fatality_records_available'])}/{int(p['historical_incidents'])}.")
 
         st.caption(
-            f"Reported incidents/km: "
-            f"{p['incidents_per_km']:.2f}"
+            "Reported incidents/km: n/a (segment under 100 m)"
+            if p["incidents_per_km"] is None else
+            f"Reported incidents/km: {p['incidents_per_km']:.2f}"
         )
 
         coverage(
@@ -1304,7 +1312,7 @@ with methodology:
         ),
         (
             "05",
-            "Hybrid risk prioritization",
+            "Hybrid priority",
             "Combine available geospatial factors with length-adjusted historical frequency and recorded severity using coverage-adjusted weights."
         ),
         (

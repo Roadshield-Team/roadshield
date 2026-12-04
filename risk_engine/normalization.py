@@ -75,7 +75,11 @@ def score_all(df: pd.DataFrame) -> pd.DataFrame:
     S["crossing_infrastructure"] = score_crossings(col("crossing_infrastructure"))
     S["uturn_access"] = score_linear(col("uturn_access"), *cfg.LINEAR_BOUNDS["uturn_access"])
     S["population_density"] = score_linear(col("population_density"), *cfg.LINEAR_BOUNDS["population_density"])
-
+    
+    if "segment_length_m" in df.columns:        # per-km densities are meaningless on very short segments
+        short = pd.to_numeric(df["segment_length_m"], errors="coerce") < cfg.MIN_LENGTH_FOR_DENSITY_M
+        S.loc[short, ["junction_density", "crossing_infrastructure", "uturn_access"]] = np.nan
+        
     unrec = {}
     for key, mapping, link in [("road_type", cfg.ROAD_TYPE_SCORES, True),
                                ("sidewalks", cfg.SIDEWALK_SCORES, False),

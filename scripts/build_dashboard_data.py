@@ -33,12 +33,12 @@ features["length_km"] = features["segment_length_m"] / 1000
 
 features["incidents_per_km"] = (
     features["historical_incidents"]
-    / features["length_km"].where(features["length_km"] > 0)
+    / features["length_km"].where(features["length_km"] >= 0.1)
 ).round(2)
 
 features["crashes_per_km"] = (
     features["historical_crashes"]
-    / features["length_km"].where(features["length_km"] > 0)
+    / features["length_km"].where(features["length_km"] >= 0.1)
 ).round(2)
 
 features["incident_count_rank"] = (
