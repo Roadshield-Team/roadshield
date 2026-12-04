@@ -3,3 +3,9 @@ streamlit-folium
 folium
 plotly
 pandas
+numpy
+geopandas
+openpyxl
+pyproj
+pytest
+rasterio

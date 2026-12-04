@@ -1,0 +1,9 @@
+segment_id,reported_incidents,reported_crashes,reported_near_misses,reported_injuries,reported_fatalities,injury_records_available,fatality_records_available,pedestrian_involved_reports,bicycle_involved_reports,dominant_reported_factors,historical_recommendations
+MEN_001,1,1,0,1.0,0.0,1,1,0,0,speeding,Review speed limits and speed management.
+MEN_002,11,10,1,19.0,5.0,10,10,4,3,speeding; driver behaviour; pedestrian crossing,Review speed limits and speed management. | Review traffic enforcement and signage. | Inspect pedestrian crossing provision.
+MEN_003,7,6,1,8.0,0.0,6,6,3,1,speeding; pedestrian crossing; driver behaviour,Review speed limits and speed management. | Inspect pedestrian crossing provision. | Review traffic enforcement and signage.
+MEN_004,6,6,0,6.0,1.0,6,6,2,1,speeding; driver behaviour; pedestrian crossing,Review speed limits and speed management. | Review traffic enforcement and signage. | Inspect pedestrian crossing provision.
+MEN_005,5,4,1,2.0,1.0,4,4,1,0,driver behaviour; pedestrian crossing; speeding,Review traffic enforcement and signage. | Inspect pedestrian crossing provision. | Review speed limits and speed management.
+MEN_006,6,5,1,7.0,0.0,5,5,1,1,speeding; driver behaviour; control device,Review speed limits and speed management. | Review traffic enforcement and signage. | Inspect signals and traffic control devices.
+MEN_007,4,4,0,5.0,2.0,4,4,2,1,speeding; pedestrian crossing; driver behaviour,Review speed limits and speed management. | Inspect pedestrian crossing provision. | Review traffic enforcement and signage.
+MEN_008,4,4,0,4.0,0.0,4,4,1,0,speeding; weather,Review speed limits and speed management. | Review drainage and wet-weather safety.

@@ -1,5 +1,15 @@
+@'
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
-data/raw/
+venv/
+.env
+.streamlit/secrets.toml
+app_backup.py
+app_before_final_update.py
 *.tif
+*.tiff
+*.xlsx
+*.xls
+'@ | Add-Content -Encoding utf8 .gitignore
