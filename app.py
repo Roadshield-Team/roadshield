@@ -1394,7 +1394,7 @@ with methodology:
         st.subheader("GIS road geometries")
 
         st.write(
-            "Eight selected road segments in the "
+            "Seven selected road segments in the "
             "Mostafa El Nahas study area."
         )
 
