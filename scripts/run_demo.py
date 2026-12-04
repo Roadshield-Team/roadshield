@@ -40,10 +40,14 @@ print(" contributions (points):", {k: v for k, v in top.factor_contributions.ite
 print(" recommendations:", top.recommendations)
 print(" warning:", top.data_warning)
 
-per_seg, summary, oat = run_sensitivity(features)
-per_seg.to_csv(out_dir / "sensitivity_per_segment.csv", index=False)
-oat.to_csv(out_dir / "sensitivity_one_at_a_time.csv", index=False)
-print("\nSensitivity summary (weights perturbed):", summary)
+if (results["risk_level"] != "Not rated").sum() >= 2:
+    per_seg, summary, oat = run_sensitivity(features)
+    per_seg.to_csv(out_dir / "sensitivity_per_segment.csv", index=False)
+    oat.to_csv(out_dir / "sensitivity_one_at_a_time.csv", index=False)
+    print("\nSensitivity summary (weights perturbed):", summary)
+else:
+    print("\n[skipped] sensitivity analysis needs at least 2 rated segments. "
+          "Too many segments are 'Not rated' (not enough known factors) - fill in more data first.")
 
 if len(sys.argv) > 2:
     export_geojson(results, sys.argv[2], out_dir / "risk_results.geojson")

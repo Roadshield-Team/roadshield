@@ -1,15 +1,37 @@
-@'
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
+.ipynb_checkpoints/
 .venv/
 venv/
+
+# secrets / local config
 .env
 .streamlit/secrets.toml
+
+# OS
+.DS_Store
+
+# app backups
 app_backup.py
 app_before_final_update.py
+
+# large raw data - share via Drive instead
+data/raw/
+*.pbf
+*.osm
 *.tif
 *.tiff
+*.zip
+
+# third-party / private data (the professor's crash file stays out of git)
+data/highways.gpkg
+data/Incident_Reports_All.xlsx
 *.xlsx
 *.xls
-'@ | Add-Content -Encoding utf8 .gitignore
+outputs/crashes_matched_points.csv
+
+# local scratch outputs (final results are committed explicitly)
+outputs/sensitivity_*.csv
+outputs/gis_preview.html
